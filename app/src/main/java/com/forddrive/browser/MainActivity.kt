@@ -1,40 +1,28 @@
 package com.forddrive.browser
 
 import android.annotation.SuppressLint
-import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.content.Context
-import android.webkit.SafeBrowsingResponse
-import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.setPadding
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var webView: WebView
-    private lateinit var addressBar: EditText
-    private lateinit var progress: ProgressBar
-    private lateinit var status: TextView
-
+    private lateinit var web: WebView
+    private lateinit var address: EditText
     private val navy = Color.rgb(7, 24, 39)
-    private val panel = Color.rgb(14, 42, 64)
     private val blue = Color.rgb(22, 119, 184)
-    private val white = Color.WHITE
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,191 +30,119 @@ class MainActivity : AppCompatActivity() {
         window.statusBarColor = navy
         window.navigationBarColor = navy
 
-        val page = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(navy)
+            setPadding(10, 12, 10, 8)
         }
-
-        val header = TextView(this).apply {
+        root.addView(TextView(this).apply {
             text = "FORD DRIVE BROWSER"
-            textSize = 19f
-            setTextColor(white)
-            setPadding(18)
-            setBackgroundColor(navy)
-        }
-        page.addView(header)
+            textSize = 20f
+            setTextColor(Color.WHITE)
+            setPadding(8, 8, 8, 12)
+        })
 
-        val addressRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(10)
-            setBackgroundColor(panel)
-        }
-        addressBar = EditText(this).apply {
+        val addressRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        address = EditText(this).apply {
             hint = "พิมพ์เว็บไซต์หรือค้นหา"
             setSingleLine(true)
-            textSize = 15f
-            setTextColor(white)
+            setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
-            setSelectAllOnFocus(false)
             imeOptions = EditorInfo.IME_ACTION_GO
-            setPadding(12)
-            setBackgroundColor(Color.rgb(30, 57, 77))
-            layoutParams = LinearLayout.LayoutParams(0, 48, 1f)
-            setOnEditorActionListener { _, actionId, event ->
-                if (actionId == EditorInfo.IME_ACTION_GO ||
+            layoutParams = LinearLayout.LayoutParams(0, 52, 1f)
+            setOnEditorActionListener { _, id, event ->
+                if (id == EditorInfo.IME_ACTION_GO ||
                     (event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_UP)) {
                     loadAddress()
                     true
                 } else false
             }
         }
-        val go = makeButton("ไป", blue) { loadAddress() }
-        addressRow.addView(addressBar)
-        addressRow.addView(go)
-        page.addView(addressRow)
+        addressRow.addView(address)
+        addressRow.addView(makeButton("ไป") { loadAddress() })
+        root.addView(addressRow)
 
-        val actions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(6)
-            setBackgroundColor(panel)
-        }
-        actions.addView(makeButton("ย้อนกลับ") { if (webView.canGoBack()) webView.goBack() })
-        actions.addView(makeButton("หน้าแรก") { webView.loadUrl("https://www.google.com") })
-        actions.addView(makeButton("รีเฟรช") { webView.reload() })
-        page.addView(actions)
+        val navRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        navRow.addView(makeButton("ย้อนกลับ") { if (::web.isInitialized && web.canGoBack()) web.goBack() })
+        navRow.addView(makeButton("หน้าแรก") { web.loadUrl("https://www.google.com") })
+        navRow.addView(makeButton("รีเฟรช") { web.reload() })
+        root.addView(navRow)
 
-        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            progressTintList = android.content.res.ColorStateList.valueOf(blue)
-        }
-        page.addView(progress, LinearLayout.LayoutParams(-1, 4))
-
-        webView = WebView(this).apply {
-            setBackgroundColor(Color.WHITE)
+        web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.loadsImagesAutomatically = true
-            settings.javaScriptCanOpenWindowsAutomatically = false
-            settings.setSupportMultipleWindows(false)
+            settings.safeBrowsingEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
-            settings.safeBrowsingEnabled = true
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    val uri = request.url
-                    return when (uri.scheme?.lowercase()) {
-                        "http", "https" -> false
-                        else -> {
-                            try { startActivity(Intent(Intent.ACTION_VIEW, uri)) } catch (_: Exception) {}
-                            true
-                        }
-                    }
+                    return request.url.scheme !in listOf("http", "https")
                 }
                 override fun onPageFinished(view: WebView, url: String) {
-                    addressBar.setText(url)
-                    status.text = "พร้อมใช้งาน"
-                }
-            }
-            webChromeClient = object : WebChromeClient() {
-                override fun onProgressChanged(view: WebView, newProgress: Int) {
-                    progress.progress = newProgress
-                    progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
+                    address.setText(url)
                 }
             }
         }
-        page.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        val footer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(8)
-            setBackgroundColor(navy)
-        }
-        val footerButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        footerButtons.addView(makeButton("Google Maps", blue) { openMaps() })
-        footerButtons.addView(makeButton("YouTube", blue) { openYouTube() })
-        footer.addView(footerButtons)
-        status = TextView(this).apply {
-            text = "ใช้ YouTube บนมือถือเมื่อจอดเท่านั้น"
-            textSize = 12f
+        val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        bottom.addView(makeButton("Google Maps") { launch("com.google.android.apps.maps", "https://maps.google.com") })
+        bottom.addView(makeButton("YouTube") { launch("com.google.android.youtube", "https://www.youtube.com") })
+        root.addView(bottom)
+        root.addView(TextView(this).apply {
+            text = "YouTube ใช้บนมือถือเมื่อจอดเท่านั้น • Maps ใช้งานผ่าน Android Auto ได้ตามปกติ"
+            textSize = 11f
             setTextColor(Color.LTGRAY)
-            setPadding(8)
-        }
-        footer.addView(status)
-        page.addView(footer)
+        })
 
-        setContentView(page)
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState)
-        } else {
-            webView.loadUrl("https://www.google.com")
-        }
+        setContentView(root)
+        if (savedInstanceState != null) web.restoreState(savedInstanceState)
+        else web.loadUrl("https://www.google.com")
     }
 
-    private fun makeButton(label: String, color: Int = blue, action: () -> Unit): Button {
-        return Button(this).apply {
-            text = label
-            textSize = 12f
-            isAllCaps = false
-            setTextColor(white)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(color)
-            setOnClickListener { action() }
-            layoutParams = LinearLayout.LayoutParams(0, 48, 1f).apply {
-                setMargins(3, 2, 3, 2)
-            }
-        }
+    private fun makeButton(label: String, action: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        textSize = 12f
+        setTextColor(Color.WHITE)
+        backgroundTintList = android.content.res.ColorStateList.valueOf(blue)
+        setOnClickListener { action() }
+        layoutParams = LinearLayout.LayoutParams(0, 50, 1f)
     }
 
     private fun loadAddress() {
-        var value = addressBar.text.toString().trim()
-        if (value.isBlank()) return
-        val url = if (value.startsWith("http://") || value.startsWith("https://")) {
-            value
-        } else if (value.contains(".") && !value.contains(" ")) {
-            "https://$value"
-        } else {
-            "https://www.google.com/search?q=" + Uri.encode(value)
+        val query = address.text.toString().trim()
+        if (query.isEmpty()) return
+        val url = when {
+            query.startsWith("https://") || query.startsWith("http://") -> query
+            query.contains(".") && !query.contains(" ") -> "https://$query"
+            else -> "https://www.google.com/search?q=" + Uri.encode(query)
         }
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
-            .hideSoftInputFromWindow(addressBar.windowToken, 0)
-        webView.loadUrl(url)
+            .hideSoftInputFromWindow(address.windowToken, 0)
+        web.loadUrl(url)
     }
 
-    private fun openMaps() {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q="))
-            .setPackage("com.google.android.apps.maps")
-        try {
-            startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://maps.google.com")))
-        }
-    }
-
-    private fun openYouTube() {
-        // Launch the official YouTube app/site. Android Auto video availability is controlled by Google and vehicle compatibility.
-        val appIntent = packageManager.getLaunchIntentForPackage("com.google.android.youtube")
-        try {
-            if (appIntent != null) startActivity(appIntent)
-            else startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com")))
-        } catch (_: Exception) {
-            Toast.makeText(this, "ไม่พบแอป YouTube", Toast.LENGTH_SHORT).show()
-        }
+    private fun launch(packageName: String, fallback: String) {
+        val intent = packageManager.getLaunchIntentForPackage(packageName)
+            ?: Intent(Intent.ACTION_VIEW, Uri.parse(fallback))
+        startActivity(intent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        webView.saveState(outState)
+        web.saveState(outState)
         super.onSaveInstanceState(outState)
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) webView.goBack()
-        else super.onBackPressed()
+        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 
     override fun onDestroy() {
-        if (::webView.isInitialized) {
-            webView.stopLoading()
-            webView.destroy()
+        if (::web.isInitialized) {
+            web.stopLoading()
+            web.destroy()
         }
         super.onDestroy()
     }
