@@ -3,6 +3,7 @@ package com.forddrive.browser
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -16,6 +17,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
+import android.widget.Toast
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -72,7 +74,7 @@ class MainActivity : AppCompatActivity() {
         })
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(this).apply {
-            text = "● ONLINE"
+            text = "● พร้อมใช้งานบนมือถือ"
             textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.rgb(88, 235, 176))
@@ -141,6 +143,9 @@ class MainActivity : AppCompatActivity() {
         })
         apps.addView(actionText("YouTube", Color.rgb(91, 35, 48), 96) {
             launch("com.google.android.youtube", "https://www.youtube.com")
+        })
+        apps.addView(actionText("คู่มือ Android Auto", Color.rgb(35, 61, 82), 142) {
+            showCarGuide()
         })
         root.addView(appScroll)
 
@@ -222,9 +227,40 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun launch(packageName: String, fallback: String) {
-        val intent = packageManager.getLaunchIntentForPackage(packageName)
-            ?: Intent(Intent.ACTION_VIEW, Uri.parse(fallback))
-        startActivity(intent)
+        try {
+            val intent = packageManager.getLaunchIntentForPackage(packageName)
+                ?: Intent(Intent.ACTION_VIEW, Uri.parse(fallback))
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "ไม่พบแอปที่รองรับ กรุณาติดตั้งหรืออัปเดตแอปก่อน", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun showCarGuide() {
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("ทดสอบ Ford SYNC 4A / Android Auto")
+            .setMessage(
+                "1. จอดรถในที่ปลอดภัยและเข้าเกียร์ P\\n" +
+                "2. เชื่อมต่อ Android Auto กับรถ (ไร้สายหรือ USB)\\n" +
+                "3. เปิด Google Maps จากปุ่มในแอป แล้วเริ่มเส้นทางบนจอรถ\\n" +
+                "4. เมื่อเริ่มนำทางแล้ว ให้ปิดหน้าจอมือถือและสังเกตว่าจอรถยังนำทางต่อหรือไม่\\n\\n" +
+                "ตรวจวิดีโอ: เข้า Android Auto settings และมองหา “Parked video playback available”\\n\\n" +
+                "หมายเหตุ: แอปนี้ไม่สามารถอ่านสถานะการเชื่อมต่อ Android Auto โดยตรง และไม่สามารถบังคับให้ Browser/YouTube แสดงบนจอ SYNC 4A ได้"
+            )
+            .setPositiveButton("เปิดการตั้งค่า Android", null)
+            .setNegativeButton("ปิด", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                try {
+                    startActivity(Intent(Settings.ACTION_SETTINGS))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "ไม่สามารถเปิดการตั้งค่าได้", Toast.LENGTH_SHORT).show()
+                }
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
