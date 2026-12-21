@@ -106,27 +106,43 @@ class MainActivity : AppCompatActivity() {
         searchRow.addView(actionText("ไป", blue, 44) { loadAddress() })
         root.addView(searchRow)
 
+        root.addView(sectionLabel("BROWSER CONTROLS • ควบคุมเว็บไซต์"))
         val tools = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 6, 0, 6)
         }
         val toolScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
+            clipToPadding = false
             addView(tools)
         }
         tools.addView(actionText("‹ ย้อนกลับ", panel, 94) {
             if (::web.isInitialized && web.canGoBack()) web.goBack()
         })
+        tools.addView(actionText("› ไปข้างหน้า", panel, 98) {
+            if (::web.isInitialized && web.canGoForward()) web.goForward()
+        })
         tools.addView(actionText("⌂ หน้าแรก", panel, 88) { web.loadUrl("https://www.google.com") })
         tools.addView(actionText("↻ รีเฟรช", panel, 84) { web.reload() })
-        tools.addView(actionText("Maps", panel, 76) {
+        root.addView(toolScroll)
+
+        root.addView(sectionLabel("QUICK APPS • แอปที่ใช้บ่อย"))
+        val apps = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val appScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            addView(apps)
+        }
+        apps.addView(actionText("Google Maps", Color.rgb(17, 73, 87), 118) {
             launch("com.google.android.apps.maps", "https://maps.google.com")
         })
-        tools.addView(actionText("YouTube", panel, 86) {
+        apps.addView(actionText("YouTube", Color.rgb(91, 35, 48), 96) {
             launch("com.google.android.youtube", "https://www.youtube.com")
         })
-        root.addView(toolScroll)
+        root.addView(appScroll)
 
         web = WebView(this).apply {
             setBackgroundColor(Color.WHITE)
@@ -148,17 +164,26 @@ class MainActivity : AppCompatActivity() {
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
 
         root.addView(TextView(this).apply {
-            text = "SYNC 4A: YouTube ผ่านระบบ Ford เมื่อรถรองรับ • Browser นี้ทำงานบนมือถือ"
-            textSize = 10f
+            text = "สถานะ: Browser ทำงานบนมือถือ  •  จอ SYNC 4A ใช้ได้เฉพาะแอปที่ Ford / Android Auto รองรับ"
+            textSize = 9f
             setTextColor(Color.rgb(177, 204, 224))
             gravity = Gravity.CENTER
-            setPadding(4, 7, 4, 2)
+            setPadding(6, 8, 6, 2)
             maxLines = 2
         })
         setContentView(root)
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl("https://www.google.com")
+    }
+
+    private fun sectionLabel(value: String) = TextView(this).apply {
+        text = value
+        textSize = 9f
+        letterSpacing = 0.08f
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(Color.rgb(119, 190, 224))
+        setPadding(4, 7, 4, 4)
     }
 
     private fun rounded(color: Int, radius: Int, stroke: Int) = GradientDrawable().apply {
