@@ -240,12 +240,14 @@ class MainActivity : AppCompatActivity() {
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("ทดสอบ Ford SYNC 4A / Android Auto")
             .setMessage(
-                "1. จอดรถในที่ปลอดภัยและเข้าเกียร์ P\\n" +
-                "2. เชื่อมต่อ Android Auto กับรถ (ไร้สายหรือ USB)\\n" +
-                "3. เปิด Google Maps จากปุ่มในแอป แล้วเริ่มเส้นทางบนจอรถ\\n" +
-                "4. เมื่อเริ่มนำทางแล้ว ให้ปิดหน้าจอมือถือและสังเกตว่าจอรถยังนำทางต่อหรือไม่\\n\\n" +
-                "ตรวจวิดีโอ: เข้า Android Auto settings และมองหา “Parked video playback available”\\n\\n" +
-                "หมายเหตุ: แอปนี้ไม่สามารถอ่านสถานะการเชื่อมต่อ Android Auto โดยตรง และไม่สามารถบังคับให้ Browser/YouTube แสดงบนจอ SYNC 4A ได้"
+                """1. จอดรถในที่ปลอดภัยและเข้าเกียร์ P
+2. เชื่อมต่อ Android Auto กับรถ (ไร้สายหรือ USB)
+3. เปิด Google Maps จากปุ่มในแอป แล้วเริ่มเส้นทางบนจอรถ
+4. เมื่อเริ่มนำทางแล้ว ให้ปิดหน้าจอมือถือและสังเกตว่าจอรถยังนำทางต่อหรือไม่
+
+ตรวจวิดีโอ: เข้า Android Auto settings และมองหา “Parked video playback available”
+
+หมายเหตุ: แอปนี้ไม่สามารถอ่านสถานะการเชื่อมต่อ Android Auto โดยตรง และไม่สามารถบังคับให้ Browser/YouTube แสดงบนจอ SYNC 4A ได้"""
             )
             .setPositiveButton("เปิดการตั้งค่า Android", null)
             .setNegativeButton("ปิด", null)
