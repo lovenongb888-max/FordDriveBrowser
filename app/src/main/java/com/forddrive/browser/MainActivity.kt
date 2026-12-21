@@ -44,41 +44,57 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(navy)
             setPadding(pad, pad, pad, pad)
-            fitsSystemWindows = true
         }
 
         val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(4, 2, 4, if (compact) 8 else 10)
+        }
+        val brandRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(4, 2, 4, if (compact) 6 else 10)
         }
-        header.addView(ImageView(this).apply {
+        brandRow.addView(ImageView(this).apply {
             setImageResource(R.drawable.ic_ford_drive)
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(if (compact) 38 else 46, if (compact) 38 else 46))
+        }, LinearLayout.LayoutParams(if (compact) 40 else 46, if (compact) 40 else 46))
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(10, 0, 0, 0)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(10, 0, 4, 0)
         }
         brand.addView(TextView(this).apply {
             text = "FORD DRIVE BROWSER"
             textSize = if (compact) 15f else 18f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
         })
         brand.addView(TextView(this).apply {
             text = "SMART CONNECTIVITY • AI EDITION"
             textSize = 9f
-            letterSpacing = 0.12f
+            letterSpacing = 0.08f
             setTextColor(cyan)
+            maxLines = 1
         })
-        header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(TextView(this).apply {
+        brandRow.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(brandRow)
+        val statusRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            setPadding(0, 5, 2, 0)
+        }
+        statusRow.addView(TextView(this).apply {
             text = "● พร้อมใช้งานบนมือถือ"
             textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.rgb(88, 235, 176))
+            background = rounded(panel, 10, Color.rgb(35, 70, 96))
+            setPadding(10, 5, 10, 5)
+            maxLines = 1
         })
+        header.addView(statusRow)
         root.addView(header)
 
         val searchRow = LinearLayout(this).apply {
