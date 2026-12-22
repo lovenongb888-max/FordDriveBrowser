@@ -82,6 +82,26 @@ class AutomotiveBrowserActivity : Activity() {
         controls.addView(makeButton("Clear session") { clearSession() })
         root.addView(controls)
 
+        root.addView(TextView(this).apply {
+            text = "COMPATIBILITY MODE • VIDEO READINESS"
+            textSize = 12f
+            setTextColor(Color.rgb(0, 215, 255))
+            setPadding(4, 8, 4, 2)
+        })
+        root.addView(TextView(this).apply {
+            text = "Vehicle state: UNKNOWN until a trusted OEM parked signal is provided. Video: BLOCKED by default. Audio-only: available only through an approved media session."
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            setPadding(12, 8, 12, 10)
+            setBackgroundColor(panel)
+        })
+        root.addView(TextView(this).apply {
+            text = "This Automotive Edition is for genuine Android Automotive OS devices only. Platform UX restrictions decide when parked browsing/video is allowed; this app does not spoof gear or speed."
+            textSize = 11f
+            setTextColor(Color.LTGRAY)
+            setPadding(4, 4, 4, 10)
+        })
+
         browser = WebView(this).apply {
             setBackgroundColor(Color.WHITE)
             settings.javaScriptEnabled = true
