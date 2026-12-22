@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "FordDriveBrowser"
-include(":app")
+include(":app", ":automotive")
