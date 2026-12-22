@@ -1,0 +1,45 @@
+name: Build Ford Drive Browser Dual Editions
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+      - feature/dual-edition-foundation
+    paths:
+      - 'app/**'
+      - 'automotive/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/build-dual-edition.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build SYNC 4A phone APK and AAOS APK
+        run: gradle --no-daemon :app:assembleDebug :automotive:assembleDebug
+      - name: Upload SYNC 4A Edition
+        uses: actions/upload-artifact@v4
+        with:
+          name: FordDriveBrowser-SYNC4A-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Upload Automotive Edition
+        uses: actions/upload-artifact@v4
+        with:
+          name: FordDriveBrowser-Automotive-debug
+          path: automotive/build/outputs/apk/debug/automotive-debug.apk
+          if-no-files-found: error
