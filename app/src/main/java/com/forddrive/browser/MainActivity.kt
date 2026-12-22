@@ -256,7 +256,7 @@ class MainActivity : AppCompatActivity() {
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("YouTube ทำงานบนโทรศัพท์")
             .setMessage(
-                "ปุ่มนี้เปิดแอป YouTube บนโทรศัพท์ ภาพจะแสดงบนโทรศัพท์ ส่วนเสียงอาจออกลำโพงรถได้ สำหรับ Ford Ranger Sport 2025 คันที่ทดสอบ ยังไม่พบตัวเลือก “Parked video playback available” ในการตั้งค่า Android Auto จึงยังไม่สามารถยืนยันว่ารถรองรับวิดีโอ YouTube ผ่าน Android Auto ได้"
+                "ปุ่มนี้เปิดแอป YouTube บนโทรศัพท์ ภาพวิดีโอจะแสดงบนโทรศัพท์ ส่วนเสียงอาจออกลำโพงรถได้ ไอคอน YouTube ที่ปรากฏบนแถบด้านล่างของ Android Auto ระหว่างเล่นบนมือถือ สอดคล้องกับตัวบ่งชี้/ตัวควบคุมสื่อที่กำลังเล่น ไม่ใช่แอป YouTube สำหรับเปิดวิดีโอบนจอรถ (ในรายการแอป Android Auto ของรถคันนี้มี YouTube Music เท่านั้น) สำหรับ Ford Ranger Sport 2025 คันที่ทดสอบ ยังไม่พบตัวเลือก “Parked video playback available” จึงยังไม่มีหลักฐานว่ารองรับการเล่นวิดีโอผ่าน Android Auto"
             )
             .setPositiveButton("เปิด YouTube บนมือถือ") { _, _ ->
                 launch("com.google.android.youtube", "https://www.youtube.com")
