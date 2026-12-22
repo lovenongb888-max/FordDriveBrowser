@@ -32,21 +32,21 @@ import android.widget.Toast
 class AutomotiveBrowserActivity : Activity() {
     private lateinit var browser: WebView
     private lateinit var urlField: EditText
-    private val background = Color.rgb(5, 17, 32)
+    private val pageBackgroundColor = Color.rgb(5, 17, 32)
     private val panel = Color.rgb(13, 37, 59)
     private val accent = Color.rgb(0, 145, 210)
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = background
-        window.navigationBarColor = background
+        window.statusBarColor = pageBackgroundColor
+        window.navigationBarColor = pageBackgroundColor
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(20, 14, 20, 12)
-            setBackgroundColor(background)
+            setBackgroundColor(pageBackgroundColor)
         }
         root.addView(TextView(this).apply {
             text = "FORD DRIVE BROWSER  •  AUTOMOTIVE"
