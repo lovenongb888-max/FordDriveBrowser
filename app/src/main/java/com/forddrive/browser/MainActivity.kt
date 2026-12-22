@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
@@ -157,13 +158,15 @@ class MainActivity : AppCompatActivity() {
         apps.addView(actionText("Google Maps", Color.rgb(17, 73, 87), 118) {
             launch("com.google.android.apps.maps", "https://maps.google.com")
         })
-        apps.addView(actionText("YouTube", Color.rgb(91, 35, 48), 96) {
-            launch("com.google.android.youtube", "https://www.youtube.com")
+        apps.addView(actionText("YouTube • มือถือ", Color.rgb(91, 35, 48), 132) {
+            showYouTubeNotice()
         })
         apps.addView(actionText("คู่มือ Android Auto", Color.rgb(35, 61, 82), 142) {
             showCarGuide()
         })
         root.addView(appScroll)
+
+        root.addView(videoReadinessPanel(compact))
 
         web = WebView(this).apply {
             setBackgroundColor(Color.WHITE)
@@ -196,6 +199,41 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl("https://www.google.com")
+    }
+
+    private fun videoReadinessPanel(compact: Boolean): LinearLayout {
+        val support = VideoPlatformSupport.UNSUPPORTED
+        val motion = VehicleMotionState.UNKNOWN
+        val decision = VideoReadinessPolicy.decide(support, motion, audioOnlyAvailable = false)
+        val panelView = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(panel, 12, Color.rgb(47, 91, 120))
+            setPadding(12, if (compact) 7 else 9, 12, if (compact) 7 else 9)
+        }
+        panelView.addView(TextView(this).apply {
+            text = "VIDEO READINESS • ตรวจสอบความพร้อมวิดีโอ"
+            textSize = 10f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(cyan)
+        })
+        panelView.addView(TextView(this).apply {
+            text = when (decision) {
+                PlaybackDecision.VIDEO_ALLOWED -> "พร้อมแสดงภาพวิดีโอ"
+                PlaybackDecision.AUDIO_ONLY -> "กำลังเคลื่อนที่: เล่นเสียงเท่านั้น"
+                PlaybackDecision.BLOCKED -> "ยังไม่รองรับภาพบน SYNC 4A • ปิดการแสดงภาพไว้"
+            }
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            setPadding(0, 4, 0, 2)
+        })
+        panelView.addView(TextView(this).apply {
+            text = "Android Auto ไม่ส่งข้อมูลเกียร์ P/D ให้แอปมือถือทั่วไป • รถคันนี้ไม่พบ “Parked video playback available” • ใช้ YouTube บนมือถือและเสียงผ่านระบบสื่อที่รองรับเท่านั้น"
+            textSize = 10f
+            setTextColor(Color.rgb(190, 211, 225))
+            maxLines = 3
+        })
+        return panelView
     }
 
     private fun sectionLabel(value: String) = TextView(this).apply {
@@ -252,6 +290,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showYouTubeNotice() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("YouTube ทำงานบนโทรศัพท์")
+            .setMessage(
+                "ปุ่มนี้เปิดแอป YouTube บนโทรศัพท์ ภาพวิดีโอจะแสดงบนโทรศัพท์ ส่วนเสียงอาจออกลำโพงรถได้ ไอคอน YouTube ที่ปรากฏบนแถบด้านล่างของ Android Auto ระหว่างเล่นบนมือถือ สอดคล้องกับตัวบ่งชี้/ตัวควบคุมสื่อที่กำลังเล่น ไม่ใช่แอป YouTube สำหรับเปิดวิดีโอบนจอรถ (ในรายการแอป Android Auto ของรถคันนี้มี YouTube Music เท่านั้น) สำหรับ Ford Ranger Sport 2025 คันที่ทดสอบ ยังไม่พบตัวเลือก “Parked video playback available” จึงยังไม่มีหลักฐานว่ารองรับการเล่นวิดีโอผ่าน Android Auto"
+            )
+            .setPositiveButton("เปิด YouTube บนมือถือ") { _, _ ->
+                launch("com.google.android.youtube", "https://www.youtube.com")
+            }
+            .setNegativeButton("ยกเลิก", null)
+            .show()
+    }
+
     private fun showCarGuide() {
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("ทดสอบ Ford SYNC 4A / Android Auto")
@@ -261,7 +312,7 @@ class MainActivity : AppCompatActivity() {
 3. เปิด Google Maps จากปุ่มในแอป แล้วเริ่มเส้นทางบนจอรถ
 4. เมื่อเริ่มนำทางแล้ว ให้ปิดหน้าจอมือถือและสังเกตว่าจอรถยังนำทางต่อหรือไม่
 
-ตรวจวิดีโอ: เข้า Android Auto settings และมองหา “Parked video playback available”
+ตรวจวิดีโอ: เข้า Android Auto settings ขณะเชื่อมต่อรถ แล้วมองหา “Parked video playback available” หากไม่พบข้อความนี้ แสดงว่ายังไม่มีการยืนยันสิทธิ์เล่นวิดีโอ Android Auto สำหรับรถ/ภูมิภาคนั้น
 
 หมายเหตุ: แอปนี้ไม่สามารถอ่านสถานะการเชื่อมต่อ Android Auto โดยตรง และไม่สามารถบังคับให้ Browser/YouTube แสดงบนจอ SYNC 4A ได้"""
             )
