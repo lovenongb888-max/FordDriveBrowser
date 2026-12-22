@@ -256,7 +256,7 @@ class MainActivity : AppCompatActivity() {
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("YouTube ทำงานบนโทรศัพท์")
             .setMessage(
-                "ปุ่มนี้เปิดแอป YouTube บนโทรศัพท์ ภาพวิดีโอจะแสดงบนโทรศัพท์เท่านั้น ส่วนเสียงอาจส่งออกทางลำโพงรถเมื่อเชื่อมต่อ Bluetooth / Android Auto ทั้งนี้ Android Auto ไม่รองรับการฉายภาพ YouTube จากแอปโทรศัพท์ทั่วไปไปยังจอ SYNC 4A"
+                "ปุ่มนี้เปิดแอป YouTube บนโทรศัพท์ ภาพจะแสดงบนโทรศัพท์ ส่วนเสียงอาจออกลำโพงรถได้ สำหรับ Ford Ranger Sport 2025 คันที่ทดสอบ ยังไม่พบตัวเลือก “Parked video playback available” ในการตั้งค่า Android Auto จึงยังไม่สามารถยืนยันว่ารถรองรับวิดีโอ YouTube ผ่าน Android Auto ได้"
             )
             .setPositiveButton("เปิด YouTube บนมือถือ") { _, _ ->
                 launch("com.google.android.youtube", "https://www.youtube.com")
@@ -274,7 +274,7 @@ class MainActivity : AppCompatActivity() {
 3. เปิด Google Maps จากปุ่มในแอป แล้วเริ่มเส้นทางบนจอรถ
 4. เมื่อเริ่มนำทางแล้ว ให้ปิดหน้าจอมือถือและสังเกตว่าจอรถยังนำทางต่อหรือไม่
 
-ตรวจวิดีโอ: เข้า Android Auto settings และมองหา “Parked video playback available”
+ตรวจวิดีโอ: เข้า Android Auto settings ขณะเชื่อมต่อรถ แล้วมองหา “Parked video playback available” หากไม่พบข้อความนี้ แสดงว่ายังไม่มีการยืนยันสิทธิ์เล่นวิดีโอ Android Auto สำหรับรถ/ภูมิภาคนั้น
 
 หมายเหตุ: แอปนี้ไม่สามารถอ่านสถานะการเชื่อมต่อ Android Auto โดยตรง และไม่สามารถบังคับให้ Browser/YouTube แสดงบนจอ SYNC 4A ได้"""
             )
