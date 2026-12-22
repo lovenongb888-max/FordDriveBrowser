@@ -164,6 +164,9 @@ class MainActivity : AppCompatActivity() {
         apps.addView(actionText("คู่มือ Android Auto", Color.rgb(35, 61, 82), 142) {
             showCarGuide()
         })
+        apps.addView(actionText("Compatibility Mode", Color.rgb(24, 75, 82), 156) {
+            showCompatibilityMode()
+        })
         root.addView(appScroll)
 
         root.addView(videoReadinessPanel(compact))
@@ -288,6 +291,20 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             Toast.makeText(this, "ไม่พบแอปที่รองรับ กรุณาติดตั้งหรืออัปเดตแอปก่อน", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun showCompatibilityMode() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Compatibility Mode • SYNC 4A")
+            .setMessage(
+                "สถานะรถ: UNKNOWN (Android Auto ไม่เปิดเผยเกียร์ P/D ให้แอปมือถือทั่วไป)\n\n" +
+                "ความเข้ากันได้ของวิดีโอ: NOT CONFIRMED สำหรับ Ranger Sport 2025 คันนี้\n\n" +
+                "ผลลัพธ์: BLOCKED — ไม่ส่งภาพวิดีโอขึ้นจอ SYNC 4A ผ่านช่องทางที่ไม่ได้รับอนุญาต\n\n" +
+                "เสียง: ใช้ได้ผ่าน YouTube / แอปสื่อที่รองรับการเล่นเสียงเบื้องหลัง โดยแอปต้นทางและ Android Auto เป็นผู้ควบคุม\n\n" +
+                "เมื่อ Google และรถรองรับ Parked Video อย่างเป็นทางการ โหมดนี้จึงจะเปิดภาพได้เมื่อได้รับสัญญาณจอดที่เชื่อถือได้เท่านั้น"
+            )
+            .setPositiveButton("เข้าใจแล้ว", null)
+            .show()
     }
 
     private fun showYouTubeNotice() {
