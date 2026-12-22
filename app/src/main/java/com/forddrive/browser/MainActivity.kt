@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
@@ -165,6 +166,8 @@ class MainActivity : AppCompatActivity() {
         })
         root.addView(appScroll)
 
+        root.addView(videoReadinessPanel(compact))
+
         web = WebView(this).apply {
             setBackgroundColor(Color.WHITE)
             settings.javaScriptEnabled = true
@@ -196,6 +199,41 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl("https://www.google.com")
+    }
+
+    private fun videoReadinessPanel(compact: Boolean): LinearLayout {
+        val support = VideoPlatformSupport.UNSUPPORTED
+        val motion = VehicleMotionState.UNKNOWN
+        val decision = VideoReadinessPolicy.decide(support, motion, audioOnlyAvailable = false)
+        val panelView = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(panel, 12, Color.rgb(47, 91, 120))
+            setPadding(12, if (compact) 7 else 9, 12, if (compact) 7 else 9)
+        }
+        panelView.addView(TextView(this).apply {
+            text = "VIDEO READINESS • ตรวจสอบความพร้อมวิดีโอ"
+            textSize = 10f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(cyan)
+        })
+        panelView.addView(TextView(this).apply {
+            text = when (decision) {
+                PlaybackDecision.VIDEO_ALLOWED -> "พร้อมแสดงภาพวิดีโอ"
+                PlaybackDecision.AUDIO_ONLY -> "กำลังเคลื่อนที่: เล่นเสียงเท่านั้น"
+                PlaybackDecision.BLOCKED -> "ยังไม่รองรับภาพบน SYNC 4A • ปิดการแสดงภาพไว้"
+            }
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            setPadding(0, 4, 0, 2)
+        })
+        panelView.addView(TextView(this).apply {
+            text = "Android Auto ไม่ส่งข้อมูลเกียร์ P/D ให้แอปมือถือทั่วไป • รถคันนี้ไม่พบ “Parked video playback available” • ใช้ YouTube บนมือถือและเสียงผ่านระบบสื่อที่รองรับเท่านั้น"
+            textSize = 10f
+            setTextColor(Color.rgb(190, 211, 225))
+            maxLines = 3
+        })
+        return panelView
     }
 
     private fun sectionLabel(value: String) = TextView(this).apply {
