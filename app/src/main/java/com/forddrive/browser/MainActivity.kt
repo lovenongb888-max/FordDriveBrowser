@@ -157,8 +157,8 @@ class MainActivity : AppCompatActivity() {
         apps.addView(actionText("Google Maps", Color.rgb(17, 73, 87), 118) {
             launch("com.google.android.apps.maps", "https://maps.google.com")
         })
-        apps.addView(actionText("YouTube", Color.rgb(91, 35, 48), 96) {
-            launch("com.google.android.youtube", "https://www.youtube.com")
+        apps.addView(actionText("YouTube • มือถือ", Color.rgb(91, 35, 48), 132) {
+            showYouTubeNotice()
         })
         apps.addView(actionText("คู่มือ Android Auto", Color.rgb(35, 61, 82), 142) {
             showCarGuide()
@@ -250,6 +250,19 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             Toast.makeText(this, "ไม่พบแอปที่รองรับ กรุณาติดตั้งหรืออัปเดตแอปก่อน", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun showYouTubeNotice() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("YouTube ทำงานบนโทรศัพท์")
+            .setMessage(
+                "ปุ่มนี้เปิดแอป YouTube บนโทรศัพท์ ภาพวิดีโอจะแสดงบนโทรศัพท์เท่านั้น ส่วนเสียงอาจส่งออกทางลำโพงรถเมื่อเชื่อมต่อ Bluetooth / Android Auto ทั้งนี้ Android Auto ไม่รองรับการฉายภาพ YouTube จากแอปโทรศัพท์ทั่วไปไปยังจอ SYNC 4A"
+            )
+            .setPositiveButton("เปิด YouTube บนมือถือ") { _, _ ->
+                launch("com.google.android.youtube", "https://www.youtube.com")
+            }
+            .setNegativeButton("ยกเลิก", null)
+            .show()
     }
 
     private fun showCarGuide() {
